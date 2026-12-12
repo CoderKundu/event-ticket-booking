@@ -2,7 +2,7 @@ import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
 import { isRecordNotFound, isUniqueViolation } from '../../lib/prismaErrors';
 import { toEventDto } from './events.mapper';
-import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
+import type { AddSeatsInput, CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
 
 /** Turns Prisma's constraint errors into the API's 404 / 409 responses. */
 function translateWriteError(err: unknown, code: string | undefined): never {
@@ -60,6 +60,20 @@ export async function updateEvent(id: string, input: UpdateEventInput) {
     return toEventDto(event);
   } catch (err) {
     translateWriteError(err, input.code);
+  }
+}
+
+export async function addSeats(id: string, input: AddSeatsInput) {
+  try {
+    // increment runs as "SET seats_available = seats_available + n" in one statement,
+    // so concurrent requests cannot overwrite each other.
+    const event = await prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: input.seats } },
+    });
+    return toEventDto(event);
+  } catch (err) {
+    translateWriteError(err, undefined);
   }
 }
 

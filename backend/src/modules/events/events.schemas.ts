@@ -31,6 +31,13 @@ export const updateEventSchema = createEventSchema
   .partial()
   .refine((input) => Object.keys(input).length > 0, 'Provide at least one field to update');
 
+export const addSeatsSchema = z.object({
+  seats: z
+    .number('Seats must be a number')
+    .int('Seats must be a whole number')
+    .positive('Seats must be greater than zero'),
+});
+
 const optionalText = z.string().trim().min(1).optional();
 const optionalAmount = z.coerce.number('Must be a number').nonnegative('Cannot be negative').optional();
 const optionalDay = z.iso.date('Must be a date in YYYY-MM-DD format').optional();
@@ -58,3 +65,4 @@ export const searchEventsSchema = z
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsSchema>;
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

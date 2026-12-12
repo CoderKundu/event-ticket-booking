@@ -26,6 +26,11 @@ export async function update(req: WithId, res: Response) {
   res.json({ event });
 }
 
+export async function addSeats(req: WithId, res: Response) {
+  const event = await eventsService.addSeats(req.params.id, req.body);
+  res.json({ event });
+}
+
 export async function remove(req: WithId, res: Response) {
   await eventsService.deleteEvent(req.params.id);
   res.status(204).end();

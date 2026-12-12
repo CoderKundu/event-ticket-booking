@@ -3,7 +3,7 @@ import { authenticate } from '../../middleware/authenticate';
 import { requireAdmin } from '../../middleware/requireAdmin';
 import { validateBody } from '../../middleware/validateBody';
 import * as controller from './events.controller';
-import { createEventSchema, updateEventSchema } from './events.schemas';
+import { addSeatsSchema, createEventSchema, updateEventSchema } from './events.schemas';
 
 export const eventsRouter = Router();
 
@@ -15,3 +15,4 @@ eventsRouter.get('/search', controller.search);
 eventsRouter.post('/', requireAdmin, validateBody(createEventSchema), controller.create);
 eventsRouter.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);
 eventsRouter.delete('/:id', requireAdmin, controller.remove);
+eventsRouter.post('/:id/add-seats', requireAdmin, validateBody(addSeatsSchema), controller.addSeats);
