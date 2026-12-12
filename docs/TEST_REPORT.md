@@ -7,8 +7,8 @@ Generated on 2026-12-12 from `main`. CI runs both suites on every push
 
 | Suite | Tests | Lines | Statements | Branches | Functions |
 |---|---|---|---|---|---|
-| Backend (Jest + Supertest, real PostgreSQL) | 111 passed / 111 | 98.98% | 98.66% | 93.42% | 100% |
-| Frontend (Vitest + Testing Library) | 76 passed / 76 | 97.98% | 95.7% | 88.07% | 94.59% |
+| Backend (Jest + Supertest, real PostgreSQL) | 116 passed / 116 | 99.01% | 98.7% | 93.75% | 100% |
+| Frontend (Vitest + Testing Library) | 89 passed / 89 | 98.15% | 96.1% | 90.16% | 95.06% |
 
 ## How to reproduce
 
@@ -67,41 +67,43 @@ were each checked by breaking the code on purpose and seeing a test fail.
 
 ```text
 -------------------------|---------|----------|---------|---------|-------------------
-File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 -------------------------|---------|----------|---------|---------|-------------------
-All files                |   98.66 |    93.42 |     100 |   98.98 |                   
- src                     |     100 |      100 |     100 |     100 |                   
-  app.ts                 |     100 |      100 |     100 |     100 |                   
- src/errors              |     100 |      100 |     100 |     100 |                   
-  AppError.ts            |     100 |      100 |     100 |     100 |                   
- src/lib                 |   97.14 |    83.33 |     100 |     100 |                   
-  prisma.ts              |     100 |      100 |     100 |     100 |                   
-  prismaErrors.ts        |     100 |      100 |     100 |     100 |                   
-  tokens.ts              |    92.3 |    66.66 |     100 |     100 | 8-20              
-  validation.ts          |     100 |      100 |     100 |     100 |                   
- src/middleware          |   94.59 |       90 |     100 |   94.59 |                   
-  authenticate.ts        |     100 |      100 |     100 |     100 |                   
-  errorHandler.ts        |   81.81 |    83.33 |     100 |   81.81 | 20-21             
-  requireAdmin.ts        |     100 |      100 |     100 |     100 |                   
-  validateBody.ts        |     100 |       50 |     100 |     100 | 8                 
- src/modules/auth        |   97.87 |     87.5 |     100 |   97.82 |                   
-  auth.controller.ts     |     100 |      100 |     100 |     100 |                   
-  auth.routes.ts         |     100 |      100 |     100 |     100 |                   
-  auth.schemas.ts        |     100 |      100 |     100 |     100 |                   
-  auth.service.ts        |   95.23 |     87.5 |     100 |   95.23 | 24                
-  publicUser.ts          |     100 |      100 |     100 |     100 |                   
- src/modules/bookings    |     100 |      100 |     100 |     100 |                   
-  bookings.controller.ts |     100 |      100 |     100 |     100 |                   
-  bookings.mapper.ts     |     100 |      100 |     100 |     100 |                   
-  bookings.routes.ts     |     100 |      100 |     100 |     100 |                   
-  bookings.schemas.ts    |     100 |      100 |     100 |     100 |                   
-  bookings.service.ts    |     100 |      100 |     100 |     100 |                   
- src/modules/events      |     100 |      100 |     100 |     100 |                   
-  events.controller.ts   |     100 |      100 |     100 |     100 |                   
-  events.mapper.ts       |     100 |      100 |     100 |     100 |                   
-  events.routes.ts       |     100 |      100 |     100 |     100 |                   
-  events.schemas.ts      |     100 |      100 |     100 |     100 |                   
-  events.service.ts      |     100 |      100 |     100 |     100 |                   
+All files                |    98.7 |    93.75 |     100 |   99.01 |
+ src                     |     100 |      100 |     100 |     100 |
+  app.ts                 |     100 |      100 |     100 |     100 |
+ src/errors              |     100 |      100 |     100 |     100 |
+  AppError.ts            |     100 |      100 |     100 |     100 |
+ src/lib                 |   97.22 |    83.33 |     100 |     100 |
+  prisma.ts              |     100 |      100 |     100 |     100 |
+  prismaErrors.ts        |     100 |      100 |     100 |     100 |
+  timezone.ts            |     100 |      100 |     100 |     100 |
+  tokens.ts              |    92.3 |    66.66 |     100 |     100 | 8-20
+  validation.ts          |     100 |      100 |     100 |     100 |
+ src/middleware          |   95.34 |    91.66 |     100 |   95.34 |
+  authenticate.ts        |     100 |      100 |     100 |     100 |
+  corsPolicy.ts          |     100 |      100 |     100 |     100 |
+  errorHandler.ts        |   81.81 |    83.33 |     100 |   81.81 | 20-21
+  requireAdmin.ts        |     100 |      100 |     100 |     100 |
+  validateBody.ts        |     100 |       50 |     100 |     100 | 8
+ src/modules/auth        |   97.87 |     87.5 |     100 |   97.82 |
+  auth.controller.ts     |     100 |      100 |     100 |     100 |
+  auth.routes.ts         |     100 |      100 |     100 |     100 |
+  auth.schemas.ts        |     100 |      100 |     100 |     100 |
+  auth.service.ts        |   95.23 |     87.5 |     100 |   95.23 | 24
+  publicUser.ts          |     100 |      100 |     100 |     100 |
+ src/modules/bookings    |     100 |      100 |     100 |     100 |
+  bookings.controller.ts |     100 |      100 |     100 |     100 |
+  bookings.mapper.ts     |     100 |      100 |     100 |     100 |
+  bookings.routes.ts     |     100 |      100 |     100 |     100 |
+  bookings.schemas.ts    |     100 |      100 |     100 |     100 |
+  bookings.service.ts    |     100 |      100 |     100 |     100 |
+ src/modules/events      |     100 |      100 |     100 |     100 |
+  events.controller.ts   |     100 |      100 |     100 |     100 |
+  events.mapper.ts       |     100 |      100 |     100 |     100 |
+  events.routes.ts       |     100 |      100 |     100 |     100 |
+  events.schemas.ts      |     100 |      100 |     100 |     100 |
+  events.service.ts      |     100 |      100 |     100 |     100 |
 -------------------------|---------|----------|---------|---------|-------------------
 ```
 
@@ -114,30 +116,28 @@ Vitest's text table leaves out files that are at 100% on every measure
 
 ```text
 -------------------|---------|----------|---------|---------|-------------------
-File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 -------------------|---------|----------|---------|---------|-------------------
-All files          |    95.7 |    88.07 |   94.59 |   97.98 |                   
- src/api           |   97.61 |    94.73 |   94.73 |     100 |                   
-  client.ts        |      95 |    94.11 |      75 |     100 | 48                
- src/auth          |   95.34 |    85.71 |     100 |     100 |                   
-  AuthContext.ts   |      80 |       50 |     100 |     100 | 17                
-  guards.tsx       |   93.33 |       90 |     100 |     100 | 19                
- src/components    |   97.38 |    91.73 |   94.91 |   98.49 |                   
-  ...nEventRow.tsx |   95.23 |       75 |   85.71 |      95 | 81                
-  BookingCard.tsx  |     100 |    93.75 |     100 |     100 | 63                
-  BookingForm.tsx  |     100 |    95.23 |     100 |     100 | 36                
-  EventCard.tsx    |     100 |       90 |     100 |     100 | 39                
-  EventForm.tsx    |   94.59 |    89.28 |   85.71 |   96.42 | 103               
-  Modal.tsx        |     100 |       50 |     100 |     100 | 8                 
-  Toast.tsx        |      96 |     87.5 |     100 |     100 | 69                
- src/lib           |   95.23 |    66.66 |     100 |     100 |                   
-  datetime.ts      |     100 |       50 |     100 |     100 | 12                
-  format.ts        |      90 |       50 |     100 |     100 | 16-22             
- src/pages         |   93.38 |    82.69 |   91.66 |   95.96 |                   
-  ...ventsPage.tsx |   89.58 |       85 |   84.21 |   92.68 | 35,73-74          
-  BookingsPage.tsx |   95.45 |       75 |      90 |      95 | 27                
-  EventsPage.tsx   |     100 |       90 |     100 |     100 | 39                
-  LoginPage.tsx    |   95.23 |    83.33 |     100 |     100 | 22                
-  RegisterPage.tsx |   90.47 |       75 |     100 |      95 | 27                
+All files          |    96.1 |    90.16 |   95.06 |   98.15 |
+ src/api           |   97.61 |    94.73 |   94.73 |     100 |
+  client.ts        |      95 |    94.11 |      75 |     100 | 48
+ src/auth          |   95.34 |    85.71 |     100 |     100 |
+  AuthContext.ts   |      80 |       50 |     100 |     100 | 17
+  guards.tsx       |   93.33 |       90 |     100 |     100 | 19
+ src/components    |   97.63 |    93.98 |   95.58 |   98.65 |
+  ...nEventRow.tsx |   95.23 |       75 |   85.71 |      95 | 81
+  EventCard.tsx    |     100 |     87.5 |     100 |     100 | 28
+  EventForm.tsx    |   94.59 |    89.28 |   85.71 |   96.42 | 103
+  Modal.tsx        |     100 |       50 |     100 |     100 | 8
+  Toast.tsx        |      96 |     87.5 |     100 |     100 | 74
+ src/lib           |   97.77 |    81.81 |     100 |     100 |
+  datetime.ts      |     100 |       50 |     100 |     100 | 12
+  format.ts        |   93.75 |     62.5 |     100 |     100 | 25-31
+ src/pages         |   93.38 |    83.92 |   91.66 |   95.96 |
+  ...ventsPage.tsx |   89.58 |       85 |   84.21 |   92.68 | 37,75-76
+  BookingsPage.tsx |   95.45 |       75 |      90 |      95 | 29
+  EventsPage.tsx   |     100 |    92.85 |     100 |     100 | 42
+  LoginPage.tsx    |   95.23 |    83.33 |     100 |     100 | 22
+  RegisterPage.tsx |   90.47 |       75 |     100 |      95 | 27
 -------------------|---------|----------|---------|---------|-------------------
 ```
