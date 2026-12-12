@@ -1,6 +1,8 @@
 /**
- * Demo data for local development and the live demo. Safe to run repeatedly:
- * users are matched by email and events by code.
+ * Demo data for local development and the live demo. Safe to run on every deploy:
+ * demo users are matched by email (their passwords are reset to the ones below)
+ * and demo events are only created when their code is missing, so seat counts
+ * and bookings already in the database are never overwritten.
  *
  * Demo logins (also listed in the README):
  *   admin@demo.test / Admin@12345  (ADMIN)
@@ -45,7 +47,7 @@ async function main() {
 
   for (const { days, hour, seats, ...event } of demoEvents) {
     const data = { ...event, startsAt: upcoming(days, hour), seatsAvailable: seats };
-    await prisma.event.upsert({ where: { code: event.code }, update: data, create: data });
+    await prisma.event.upsert({ where: { code: event.code }, update: {}, create: data });
   }
 
   console.log(`Seeded ${demoUsers.length} users and ${demoEvents.length} events.`);
