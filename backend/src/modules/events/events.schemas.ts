@@ -25,4 +25,11 @@ export const createEventSchema = z.object({
     .nonnegative('Seats cannot be negative'),
 });
 
+/** Any subset of the event fields except seats, which only add-seats and bookings may change. */
+export const updateEventSchema = createEventSchema
+  .omit({ seatsAvailable: true })
+  .partial()
+  .refine((input) => Object.keys(input).length > 0, 'Provide at least one field to update');
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
