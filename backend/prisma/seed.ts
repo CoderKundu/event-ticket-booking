@@ -14,11 +14,18 @@ import { prisma } from '../src/lib/prisma';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** A date `days` from now at the given local hour, so demo events always lie in the future. */
+/** India Standard Time is UTC+5:30 all year (no daylight saving). */
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+/**
+ * A date `days` from now at `hour` o'clock India time, so demo events always lie in
+ * the future. Computed in IST explicitly: servers such as Render run on UTC, where
+ * setHours() would put a 9 pm show at 2:30 am IST.
+ */
 function upcoming(days: number, hour: number): Date {
-  const date = new Date(Date.now() + days * DAY_MS);
-  date.setHours(hour, 0, 0, 0);
-  return date;
+  const shifted = new Date(Date.now() + IST_OFFSET_MS + days * DAY_MS); // clock reads IST
+  shifted.setUTCHours(hour, 0, 0, 0);
+  return new Date(shifted.getTime() - IST_OFFSET_MS);
 }
 
 const demoUsers = [
