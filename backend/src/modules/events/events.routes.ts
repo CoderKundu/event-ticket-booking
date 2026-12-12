@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate';
 import { requireAdmin } from '../../middleware/requireAdmin';
 import { validateBody } from '../../middleware/validateBody';
+import * as bookingsController from '../bookings/bookings.controller';
+import { bookTicketsSchema } from '../bookings/bookings.schemas';
 import * as controller from './events.controller';
 import { addSeatsSchema, createEventSchema, updateEventSchema } from './events.schemas';
 
@@ -16,3 +18,4 @@ eventsRouter.post('/', requireAdmin, validateBody(createEventSchema), controller
 eventsRouter.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);
 eventsRouter.delete('/:id', requireAdmin, controller.remove);
 eventsRouter.post('/:id/add-seats', requireAdmin, validateBody(addSeatsSchema), controller.addSeats);
+eventsRouter.post('/:id/book', validateBody(bookTicketsSchema), bookingsController.book);
