@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { app } from '../src/app';
 import { prisma, resetDatabase } from './helpers/db';
-import { createEvent } from './helpers/events';
+import { createEvent, daysFromNow } from './helpers/events';
 import { bearer, createUser } from './helpers/users';
 
 let user: Awaited<ReturnType<typeof createUser>>;
@@ -95,6 +96,46 @@ describe('POST /api/events/:id/book', () => {
 
     expect(res.status).toBe(201);
     expect(await seatsOf(event.id)).toBe(0);
+  });
+
+  it('rejects booking an event that has already started with 409', async () => {
+    const event = await createEvent({ startsAt: daysFromNow(-1), seatsAvailable: 10 });
+
+    const res = await book(event.id, { tickets: 1 });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe('This event has already started');
+    expect(await seatsOf(event.id)).toBe(10);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
+  it('returns 404 for an unknown event', async () => {
+    const res = await book(randomUUID(), { tickets: 1 });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe('Event not found');
+  });
+
+  it('lets only one of two simultaneous bookings take the last seat', async () => {
+    const event = await createEvent({ seatsAvailable: 1 });
+    const otherAuth = bearer(await createUser());
+
+    const results = await Promise.all([book(event.id, { tickets: 1 }), book(event.id, { tickets: 1 }, otherAuth)]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(await seatsOf(event.id)).toBe(0);
+    expect(await prisma.booking.count()).toBe(1);
+  });
+
+  it('never oversells under heavy concurrency', async () => {
+    const event = await createEvent({ seatsAvailable: 5 });
+
+    const results = await Promise.all(Array.from({ length: 12 }, () => book(event.id, { tickets: 1 })));
+
+    expect(results.filter((r) => r.status === 201)).toHaveLength(5);
+    expect(results.filter((r) => r.status === 409)).toHaveLength(7);
+    expect(await seatsOf(event.id)).toBe(0);
+    expect(await prisma.booking.count()).toBe(5);
   });
 
   it('returns 401 without a token', async () => {
