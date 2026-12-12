@@ -1,3 +1,4 @@
+import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
 import { bookingEventFields, toBookingDto } from './bookings.mapper';
 
@@ -5,10 +6,16 @@ export async function bookTickets(userId: string, eventId: string, tickets: numb
   const booking = await prisma.$transaction(async (tx) => {
     const event = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
 
-    await tx.event.update({
-      where: { id: eventId },
+    // Check and decrement in one statement: UPDATE ... WHERE seats_available >= tickets.
+    // Postgres locks the row, so two requests can never both take the last seat.
+    const { count } = await tx.event.updateMany({
+      where: { id: eventId, seatsAvailable: { gte: tickets } },
       data: { seatsAvailable: { decrement: tickets } },
     });
+    if (count === 0) {
+      const { seatsAvailable } = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
+      throw new AppError(409, `Only ${seatsAvailable} seats are available`);
+    }
 
     return tx.booking.create({
       data: {
