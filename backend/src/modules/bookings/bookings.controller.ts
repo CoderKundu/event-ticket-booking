@@ -6,6 +6,11 @@ export async function book(req: Request<{ id: string }>, res: Response) {
   res.status(201).json({ booking });
 }
 
+export async function cancel(req: Request<{ id: string }>, res: Response) {
+  const booking = await bookingsService.cancelBooking(req.user!.id, req.params.id);
+  res.json({ booking });
+}
+
 export async function listMine(req: Request, res: Response) {
   const bookings = await bookingsService.listBookingsForUser(req.user!.id);
   res.json({ bookings });
