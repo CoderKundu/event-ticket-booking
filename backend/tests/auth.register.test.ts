@@ -51,6 +51,16 @@ describe('POST /api/auth/register', () => {
     expect(res.body.user.role).toBe('USER');
   });
 
+  it('rejects a malformed JSON body with 400 instead of crashing', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .set('Content-Type', 'application/json')
+      .send('{"name": "Asha",');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Malformed JSON body');
+  });
+
   it.each([
     ['name is missing', { ...validUser, name: undefined }, 'name'],
     ['name is blank', { ...validUser, name: '   ' }, 'name'],
