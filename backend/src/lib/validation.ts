@@ -15,3 +15,12 @@ export function parseOrThrow<T extends ZodType>(schema: T, data: unknown): z.out
 
   return result.data;
 }
+
+/**
+ * Zod error option that tells "missing" apart from "wrong type", e.g.
+ * z.string({ error: requiredOr('Name', 'Name must be text') }).
+ */
+export const requiredOr =
+  (label: string, wrongTypeMessage: string) =>
+  (issue: { input: unknown }): string =>
+    issue.input === undefined ? `${label} is required` : wrongTypeMessage;

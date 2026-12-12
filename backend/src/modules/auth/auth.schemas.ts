@@ -1,16 +1,19 @@
 import { z } from 'zod';
+import { requiredOr } from '../../lib/validation';
 
-const email = z.string().trim().toLowerCase().pipe(z.email('Email must be valid'));
+const text = (label: string) => z.string({ error: requiredOr(label, `${label} must be text`) });
+
+const email = text('Email').trim().toLowerCase().pipe(z.email('Email must be valid'));
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
+  name: text('Name').trim().min(1, 'Name is required'),
   email,
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: text('Password').min(8, 'Password must be at least 8 characters'),
 });
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, 'Password is required'),
+  password: text('Password').min(1, 'Password is required'),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
