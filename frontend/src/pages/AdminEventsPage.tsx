@@ -1,3 +1,4 @@
+import { CalendarPlus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { eventsApi } from '../api/endpoints'
 import type { Event, EventInput } from '../api/types'
@@ -6,7 +7,8 @@ import { Alert } from '../components/Alert'
 import { Button } from '../components/Button'
 import { EventForm } from '../components/EventForm'
 import { Modal } from '../components/Modal'
-import { Spinner } from '../components/Spinner'
+import { EmptyState } from '../components/EmptyState'
+import { RowsSkeleton } from '../components/Skeleton'
 import { useToast } from '../components/Toast'
 import { toFormErrors } from '../lib/errors'
 import { errorText } from '../lib/format'
@@ -84,17 +86,18 @@ export function AdminEventsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Manage events</h1>
           <p className="mt-1 text-sm text-slate-500">Create, edit and delete upcoming events, and add seats.</p>
         </div>
-        <Button onClick={() => setEditing('new')}>New event</Button>
+        <Button onClick={() => setEditing('new')}>
+          <Plus className="size-4" aria-hidden />
+          New event
+        </Button>
       </div>
 
       {error && <Alert>{error}</Alert>}
 
       {loading ? (
-        <Spinner label="Loading events" />
+        <RowsSkeleton label="Loading events" />
       ) : events.length === 0 && !error ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 py-16 text-center text-slate-500">
-          No upcoming events. Create the first one.
-        </p>
+        <EmptyState icon={CalendarPlus} title="No upcoming events." hint="Create the first one with New event." />
       ) : (
         <div className="space-y-3">
           {events.map((event) => (

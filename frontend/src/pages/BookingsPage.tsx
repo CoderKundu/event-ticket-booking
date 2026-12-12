@@ -1,10 +1,12 @@
+import { Ticket } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { bookingsApi } from '../api/endpoints'
 import type { Booking } from '../api/types'
 import { Alert } from '../components/Alert'
 import { BookingCard } from '../components/BookingCard'
-import { Spinner } from '../components/Spinner'
+import { EmptyState } from '../components/EmptyState'
+import { RowsSkeleton } from '../components/Skeleton'
 import { useToast } from '../components/Toast'
 import { toFormErrors } from '../lib/errors'
 import { errorText } from '../lib/format'
@@ -49,14 +51,13 @@ export function BookingsPage() {
       {error && <Alert>{error}</Alert>}
 
       {loading ? (
-        <Spinner label="Loading your bookings" />
+        <RowsSkeleton label="Loading your bookings" />
       ) : bookings.length === 0 && !error ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 py-16 text-center">
-          <p className="text-slate-500">You have no bookings yet.</p>
-          <Link to="/" className="mt-3 inline-block font-medium text-indigo-600 hover:underline">
+        <EmptyState icon={Ticket} title="You have no bookings yet." hint="When you book seats for an event, they will show up here.">
+          <Link to="/" className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">
             Browse events
           </Link>
-        </div>
+        </EmptyState>
       ) : (
         <div className="space-y-3">
           {bookings.map((booking) => (

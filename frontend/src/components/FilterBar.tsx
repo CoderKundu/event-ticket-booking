@@ -1,3 +1,4 @@
+import { Search, X } from 'lucide-react'
 import type { FormEvent } from 'react'
 import type { EventFilters } from '../api/types'
 import { Button } from './Button'
@@ -30,7 +31,7 @@ export function FilterBar({ filters, onChange, onSearch, onClear }: FilterBarPro
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-label="Search events" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <form onSubmit={handleSubmit} aria-label="Search events" className="rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-900/5 sm:p-5">
       {/* Row 1: what and where. Row 2: when and how much. */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <TextField label="Name" placeholder="e.g. Jazz" value={filters.name} onChange={set('name')} className="col-span-2" />
@@ -43,9 +44,13 @@ export function FilterBar({ filters, onChange, onSearch, onClear }: FilterBarPro
       </div>
       <div className="mt-4 flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onClear}>
+          <X className="size-4" aria-hidden />
           Clear
         </Button>
-        <Button type="submit">Search</Button>
+        <Button type="submit">
+          <Search className="size-4" aria-hidden />
+          Search
+        </Button>
       </div>
     </form>
   )
