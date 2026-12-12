@@ -1,11 +1,14 @@
 import cors from 'cors';
 import express from 'express';
 import { prisma } from './lib/prisma';
+import { authRouter } from './modules/auth/auth.routes';
 
 export const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use('/api/auth', authRouter);
 
 app.get('/api/health', async (_req, res) => {
   await prisma.$queryRaw`SELECT 1`;
