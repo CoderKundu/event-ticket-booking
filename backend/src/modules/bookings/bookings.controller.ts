@@ -5,3 +5,8 @@ export async function book(req: Request<{ id: string }>, res: Response) {
   const booking = await bookingsService.bookTickets(req.user!.id, req.params.id, req.body.tickets);
   res.status(201).json({ booking });
 }
+
+export async function listMine(req: Request, res: Response) {
+  const bookings = await bookingsService.listBookingsForUser(req.user!.id);
+  res.json({ bookings });
+}

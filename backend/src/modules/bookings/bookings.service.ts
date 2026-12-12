@@ -37,3 +37,12 @@ export async function bookTickets(userId: string, eventId: string, tickets: numb
 
   return toBookingDto(booking);
 }
+
+export async function listBookingsForUser(userId: string) {
+  const bookings = await prisma.booking.findMany({
+    where: { userId },
+    orderBy: { bookedAt: 'desc' },
+    include: { event: { select: bookingEventFields } },
+  });
+  return bookings.map(toBookingDto);
+}
