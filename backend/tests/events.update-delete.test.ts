@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { app } from '../src/app';
+import { createBooking } from './helpers/bookings';
 import { prisma, resetDatabase } from './helpers/db';
 import { createEvent } from './helpers/events';
 import { bearer, createUser } from './helpers/users';
@@ -113,6 +114,29 @@ describe('DELETE /api/events/:id', () => {
 
     expect(res.status).toBe(204);
     expect(await prisma.event.count()).toBe(0);
+  });
+
+  it('refuses with 409 while the event has confirmed bookings, keeping both', async () => {
+    const event = await createEvent();
+    const buyer = await createUser();
+    await createBooking({ userId: buyer.id, eventId: event.id });
+
+    const res = await request(app).delete(`/api/events/${event.id}`).set('Authorization', adminAuth);
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe('Cannot delete an event that has confirmed bookings');
+    expect(await prisma.event.count()).toBe(1);
+    expect(await prisma.booking.count()).toBe(1);
+  });
+
+  it('allows deleting an event whose bookings are all cancelled', async () => {
+    const event = await createEvent();
+    const buyer = await createUser();
+    await createBooking({ userId: buyer.id, eventId: event.id, status: 'CANCELLED' });
+
+    const res = await request(app).delete(`/api/events/${event.id}`).set('Authorization', adminAuth);
+
+    expect(res.status).toBe(204);
   });
 
   it('returns 404 for an unknown event', async () => {
