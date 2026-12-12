@@ -5,3 +5,8 @@ export async function create(req: Request, res: Response) {
   const event = await eventsService.createEvent(req.body);
   res.status(201).json({ event });
 }
+
+export async function list(_req: Request, res: Response) {
+  const events = await eventsService.listUpcomingEvents();
+  res.json({ events });
+}

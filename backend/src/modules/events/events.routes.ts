@@ -10,4 +10,5 @@ export const eventsRouter = Router();
 // Every events endpoint needs a logged-in user.
 eventsRouter.use(authenticate);
 
+eventsRouter.get('/', controller.list);
 eventsRouter.post('/', requireAdmin, validateBody(createEventSchema), controller.create);
