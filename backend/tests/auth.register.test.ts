@@ -29,4 +29,20 @@ describe('POST /api/auth/register', () => {
     expect(stored.passwordHash).not.toBe(validUser.password);
     expect(await bcrypt.compare(validUser.password, stored.passwordHash)).toBe(true);
   });
+
+  it.each([
+    ['name is missing', { ...validUser, name: undefined }, 'name'],
+    ['name is blank', { ...validUser, name: '   ' }, 'name'],
+    ['email is invalid', { ...validUser, email: 'not-an-email' }, 'email'],
+    ['password is shorter than 8 characters', { ...validUser, password: 'short' }, 'password'],
+  ])('rejects the request with 400 when %s', async (_case, body, field) => {
+    const res = await request(app).post('/api/auth/register').send(body);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Validation failed');
+    expect(res.body.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ field })]),
+    );
+    expect(await prisma.user.count()).toBe(0);
+  });
 });
