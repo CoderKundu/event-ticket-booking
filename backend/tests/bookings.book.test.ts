@@ -59,6 +59,44 @@ describe('POST /api/events/:id/book', () => {
     expect(stored.totalPrice.toNumber()).toBe(200);
   });
 
+  it.each([
+    ['zero', 0],
+    ['negative', -2],
+    ['a decimal', 2.5],
+    ['non-numeric', 'two'],
+    ['a numeric string', '2'],
+    ['missing', undefined],
+  ])('rejects a ticket count that is %s with 400 and leaves seats unchanged', async (_case, tickets) => {
+    const event = await createEvent({ seatsAvailable: 10 });
+
+    const res = await book(event.id, { tickets });
+
+    expect(res.status).toBe(400);
+    expect(res.body.details).toEqual(expect.arrayContaining([expect.objectContaining({ field: 'tickets' })]));
+    expect(await seatsOf(event.id)).toBe(10);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
+  it('rejects more tickets than seats available with 409 and leaves seats unchanged', async () => {
+    const event = await createEvent({ seatsAvailable: 3 });
+
+    const res = await book(event.id, { tickets: 4 });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe('Only 3 seats are available');
+    expect(await seatsOf(event.id)).toBe(3);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
+  it('allows booking exactly the remaining seats', async () => {
+    const event = await createEvent({ seatsAvailable: 3 });
+
+    const res = await book(event.id, { tickets: 3 });
+
+    expect(res.status).toBe(201);
+    expect(await seatsOf(event.id)).toBe(0);
+  });
+
   it('returns 401 without a token', async () => {
     const event = await createEvent();
 
