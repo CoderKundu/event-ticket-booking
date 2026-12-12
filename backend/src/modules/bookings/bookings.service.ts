@@ -4,7 +4,13 @@ import { bookingEventFields, toBookingDto } from './bookings.mapper';
 
 export async function bookTickets(userId: string, eventId: string, tickets: number) {
   const booking = await prisma.$transaction(async (tx) => {
-    const event = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
+    const event = await tx.event.findUnique({ where: { id: eventId } });
+    if (!event) {
+      throw new AppError(404, 'Event not found');
+    }
+    if (event.startsAt <= new Date()) {
+      throw new AppError(409, 'This event has already started');
+    }
 
     // Check and decrement in one statement: UPDATE ... WHERE seats_available >= tickets.
     // Postgres locks the row, so two requests can never both take the last seat.
