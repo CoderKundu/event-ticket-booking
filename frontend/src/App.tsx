@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './auth/guards'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/Toast'
+import { BookingsPage } from './pages/BookingsPage'
 import { EventsPage } from './pages/EventsPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -23,7 +24,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route index element={<EventsPage />} />
-              <Route path="bookings" element={<ComingSoon title="My bookings" />} />
+              <Route path="bookings" element={<BookingsPage />} />
               <Route element={<AdminRoute />}>
                 <Route path="admin" element={<ComingSoon title="Manage events" />} />
               </Route>
