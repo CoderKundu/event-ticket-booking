@@ -30,6 +30,27 @@ describe('POST /api/auth/register', () => {
     expect(await bcrypt.compare(validUser.password, stored.passwordHash)).toBe(true);
   });
 
+  it('rejects an email that is already registered with 409, ignoring case', async () => {
+    await request(app).post('/api/auth/register').send(validUser);
+
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUser, email: 'ASHA@Example.com' });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe('Email is already registered');
+    expect(await prisma.user.count()).toBe(1);
+  });
+
+  it('always creates a normal user, even if the request asks for admin', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUser, role: 'ADMIN' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.user.role).toBe('USER');
+  });
+
   it.each([
     ['name is missing', { ...validUser, name: undefined }, 'name'],
     ['name is blank', { ...validUser, name: '   ' }, 'name'],
