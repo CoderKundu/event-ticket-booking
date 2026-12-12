@@ -13,6 +13,17 @@ function mockFetch(status: number, body?: unknown) {
   return fetchMock
 }
 
+/** Awaits a promise that should reject and returns the ApiError it rejected with. */
+async function rejectionOf(promise: Promise<unknown>): Promise<ApiError> {
+  try {
+    await promise
+  } catch (error) {
+    if (error instanceof ApiError) return error
+    throw error
+  }
+  throw new Error('Expected the request to fail')
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -51,7 +62,7 @@ describe('apiRequest', () => {
   it('throws an ApiError with the status, message and field details', async () => {
     mockFetch(400, { error: 'Validation failed', details: [{ field: 'email', message: 'Email must be valid' }] })
 
-    const error = await apiRequest('/api/auth/register', { method: 'POST', body: {} }).catch((e) => e)
+    const error = await rejectionOf(apiRequest('/api/auth/register', { method: 'POST', body: {} }))
 
     expect(error).toBeInstanceOf(ApiError)
     expect(error.status).toBe(400)
@@ -68,7 +79,7 @@ describe('apiRequest', () => {
   it('turns a network failure into an ApiError the UI can show', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
 
-    const error = await apiRequest('/api/events').catch((e) => e)
+    const error = await rejectionOf(apiRequest('/api/events'))
 
     expect(error).toBeInstanceOf(ApiError)
     expect(error.message).toBe('Cannot reach the server. Check your connection and try again.')
