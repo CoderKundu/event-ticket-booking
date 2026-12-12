@@ -22,7 +22,10 @@ function bookingFor(tickets: number, totalPrice: number): Booking {
   }
 }
 
-beforeEach(() => book.mockReset())
+// Braces matter: a function returned from beforeEach is run as a cleanup hook after each test.
+beforeEach(() => {
+  book.mockReset()
+})
 
 describe('BookingForm', () => {
   it('books the chosen number of tickets and confirms the total', async () => {
