@@ -6,8 +6,10 @@ import { bearer, createUser } from './helpers/users';
 
 let userAuth: string;
 
-/** YYYY-MM-DD for a day offset from today (UTC). */
-const day = (offset: number) => daysFromNow(offset).toISOString().slice(0, 10);
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+/** YYYY-MM-DD for a day offset from today, as the calendar reads in India. */
+const day = (offset: number) => new Date(daysFromNow(offset).getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 
 async function search(query: Record<string, string | number>) {
   return request(app).get('/api/events/search').query(query).set('Authorization', userAuth);
@@ -41,6 +43,17 @@ describe('GET /api/events/search', () => {
 
   it('filters by a date range, including both end days', async () => {
     expect(codes(await search({ from: day(5), to: day(10) }))).toEqual(['JAZZ', 'TECH']);
+  });
+
+  it('treats date-range days as India days, so early-morning events land on the right day', async () => {
+    const target = day(30);
+    const nextDay = day(31);
+    // 2 am in India is still the previous evening in UTC.
+    await createEvent({ code: 'EARLY', startsAt: `${target}T02:00:00+05:30` });
+    await createEvent({ code: 'EARLY-NEXT', startsAt: `${nextDay}T02:00:00+05:30` });
+    await createEvent({ code: 'LATE', startsAt: `${target}T23:30:00+05:30` });
+
+    expect(codes(await search({ from: target, to: target }))).toEqual(['EARLY', 'LATE']);
   });
 
   it('filters by a price range, including both ends', async () => {
