@@ -51,6 +51,17 @@ describe('POST /api/auth/register', () => {
     expect(res.body.user.role).toBe('USER');
   });
 
+  it('says which fields are required when the body is empty', async () => {
+    const res = await request(app).post('/api/auth/register').send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.details).toEqual([
+      { field: 'name', message: 'Name is required' },
+      { field: 'email', message: 'Email is required' },
+      { field: 'password', message: 'Password is required' },
+    ]);
+  });
+
   it('rejects a malformed JSON body with 400 instead of crashing', async () => {
     const res = await request(app)
       .post('/api/auth/register')

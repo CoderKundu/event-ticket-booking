@@ -82,6 +82,23 @@ describe('POST /api/events', () => {
     expect(await prisma.event.count()).toBe(0);
   });
 
+  it('says which fields are required when the body is empty', async () => {
+    const res = await request(app).post('/api/events').set('Authorization', adminAuth).send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.details).toEqual(
+      expect.arrayContaining([
+        { field: 'code', message: 'Code is required' },
+        { field: 'name', message: 'Name is required' },
+        { field: 'venue', message: 'Venue is required' },
+        { field: 'category', message: 'Category is required' },
+        { field: 'startsAt', message: 'Start date and time is required' },
+        { field: 'price', message: 'Price is required' },
+        { field: 'seatsAvailable', message: 'Seats is required' },
+      ]),
+    );
+  });
+
   it('rejects a duplicate event code with 409, ignoring case', async () => {
     await request(app).post('/api/events').set('Authorization', adminAuth).send(eventInput({ code: 'ROCK-2027' }));
 
