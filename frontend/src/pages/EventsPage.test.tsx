@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { eventsApi } from '../api/endpoints'
-import { makeEvent } from '../test/fixtures'
+import { makeBooking, makeEvent } from '../test/fixtures'
 import { EventsPage } from './EventsPage'
 
 vi.mock('../api/endpoints', () => ({
@@ -11,6 +11,7 @@ vi.mock('../api/endpoints', () => ({
 }))
 
 const search = vi.mocked(eventsApi.search)
+const book = vi.mocked(eventsApi.book)
 
 function renderPage() {
   render(
@@ -22,6 +23,7 @@ function renderPage() {
 
 beforeEach(() => {
   search.mockReset()
+  book.mockReset()
 })
 
 describe('EventsPage', () => {
@@ -34,6 +36,22 @@ describe('EventsPage', () => {
     expect(within(card).getByText('Blue Frog, Pune')).toBeInTheDocument()
     expect(within(card).getByText('₹499.50')).toBeInTheDocument()
     expect(within(card).getByText('12 seats left')).toBeInTheDocument()
+  })
+
+  it('lowers the seat count on the card after a booking, without reloading', async () => {
+    const event = makeEvent({ name: 'Jazz Evening', seatsAvailable: 12 })
+    search.mockResolvedValue({ events: [event] })
+    book.mockResolvedValue({ booking: makeBooking({ tickets: 3 }) })
+    renderPage()
+    const card = await screen.findByRole('article', { name: 'Jazz Evening' })
+
+    const tickets = within(card).getByLabelText('Tickets')
+    await userEvent.clear(tickets)
+    await userEvent.type(tickets, '3')
+    await userEvent.click(within(card).getByRole('button', { name: 'Book' }))
+
+    expect(await within(card).findByText('9 seats left')).toBeInTheDocument()
+    expect(search).toHaveBeenCalledTimes(1)
   })
 
   it('searches with only the filters that were filled in', async () => {
