@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
 import { isUniqueViolation } from '../../lib/prismaErrors';
+import { signToken } from '../../lib/tokens';
 
 const SALT_ROUNDS = 10;
 
@@ -26,4 +27,24 @@ export async function registerUser(input: RegisterInput) {
     }
     throw err;
   }
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export async function loginUser(input: LoginInput) {
+  const user = await prisma.user.findUnique({ where: { email: input.email } });
+  const passwordMatches = user !== null && (await bcrypt.compare(input.password, user.passwordHash));
+
+  // One message for both cases, so the response never reveals which emails are registered.
+  if (!user || !passwordMatches) {
+    throw new AppError(401, 'Invalid email or password');
+  }
+
+  return {
+    token: signToken(user),
+    user: { id: user.id, name: user.name, email: user.email, role: user.role },
+  };
 }
