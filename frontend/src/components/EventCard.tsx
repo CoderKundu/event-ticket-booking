@@ -1,7 +1,7 @@
 import { Clock, MapPin } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import type { Event } from '../api/types'
-import { dayAndMonth, formatDateTime, formatPrice, seatsLabel } from '../lib/format'
+import { dayAndMonth, formatDateTime, priceOrFree, seatsLabel } from '../lib/format'
 import { availability, categoryTheme } from '../lib/theme'
 
 const levelColour = {
@@ -61,7 +61,7 @@ export function EventCard({ event, children }: { event: Event; children?: ReactN
         </dl>
 
         <div className="mt-auto flex items-end justify-between border-t border-slate-100 pt-4">
-          <p className="text-xl font-bold text-slate-900">{event.price === 0 ? 'Free' : formatPrice(event.price)}</p>
+          <p className="text-xl font-bold text-slate-900">{priceOrFree(event.price)}</p>
           <div className="flex items-center gap-2">
             <span className="flex items-end gap-0.5" aria-hidden>
               {[1, 2, 3].map((n) => (

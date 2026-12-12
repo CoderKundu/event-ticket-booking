@@ -1,7 +1,7 @@
 import { CalendarDays, MapPin } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { Booking } from '../api/types'
-import { formatDateTime, formatPrice } from '../lib/format'
+import { formatDateTime, priceOrFree } from '../lib/format'
 import { Button } from './Button'
 
 interface BookingCardProps {
@@ -69,7 +69,7 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
       <div className="flex items-center justify-between gap-6 sm:justify-end">
         <div className="text-right">
           <p className="text-sm text-slate-500">{booking.tickets === 1 ? '1 ticket' : `${booking.tickets} tickets`}</p>
-          <p className="text-lg font-bold text-slate-900">{formatPrice(booking.totalPrice)}</p>
+          <p className="text-lg font-bold text-slate-900">{priceOrFree(booking.totalPrice)}</p>
         </div>
 
         {canCancel(booking) &&

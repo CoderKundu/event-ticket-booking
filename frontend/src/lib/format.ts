@@ -10,6 +10,9 @@ const dateTime = new Intl.DateTimeFormat('en-IN', {
 
 export const formatPrice = (amount: number) => currency.format(amount)
 
+/** A price for display, with zero shown as "Free". */
+export const priceOrFree = (amount: number) => (amount === 0 ? 'Free' : formatPrice(amount))
+
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso))
 
 const dayPart = new Intl.DateTimeFormat('en-IN', { day: 'numeric' })

@@ -34,7 +34,8 @@ export function BookingForm({ event, onBooked }: BookingFormProps) {
     try {
       const { booking } = await eventsApi.book(event.id, count)
       const noun = booking.tickets === 1 ? 'ticket' : 'tickets'
-      setSuccess(`Booked ${booking.tickets} ${noun} for ${formatPrice(booking.totalPrice)}`)
+      const cost = booking.totalPrice === 0 ? 'free' : formatPrice(booking.totalPrice)
+      setSuccess(`Booked ${booking.tickets} ${noun} for ${cost}`)
       setTickets('1')
       onBooked(booking.tickets)
     } catch (err) {
