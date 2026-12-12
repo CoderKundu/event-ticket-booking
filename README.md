@@ -1,5 +1,7 @@
 # Event Ticket Booking System
 
+[![CI](https://github.com/CoderKundu/event-ticket-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/CoderKundu/event-ticket-booking/actions/workflows/ci.yml)
+
 A TDD kata: a REST API (Node, TypeScript, Express, PostgreSQL, Prisma) and a React frontend for browsing events, booking tickets and cancelling bookings, with an admin role for managing events.
 
 ## Folder structure
