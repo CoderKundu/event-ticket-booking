@@ -79,7 +79,17 @@ export async function addSeats(id: string, input: AddSeatsInput) {
 
 export async function deleteEvent(id: string) {
   try {
-    await prisma.event.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+      // Lock the event row first so no booking can slip in between the check and the delete.
+      await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${id} FOR UPDATE`;
+
+      const confirmed = await tx.booking.count({ where: { eventId: id, status: 'CONFIRMED' } });
+      if (confirmed > 0) {
+        throw new AppError(409, 'Cannot delete an event that has confirmed bookings');
+      }
+
+      await tx.event.delete({ where: { id } });
+    });
   } catch (err) {
     translateWriteError(err, undefined);
   }
