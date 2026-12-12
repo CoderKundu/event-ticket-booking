@@ -28,6 +28,15 @@ beforeEach(() => {
 })
 
 describe('BookingForm', () => {
+  it('says "for free" when booking a free event', async () => {
+    book.mockResolvedValue({ booking: bookingFor(1, 0) })
+    render(<BookingForm event={makeEvent({ price: 0 })} onBooked={vi.fn()} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Book' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Booked 1 ticket for free')
+  })
+
   it('books the chosen number of tickets and confirms the total', async () => {
     const event = makeEvent({ seatsAvailable: 10, price: 500 })
     const onBooked = vi.fn()

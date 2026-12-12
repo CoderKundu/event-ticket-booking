@@ -41,6 +41,14 @@ describe('BookingsPage', () => {
     expect(within(card).getByText('Confirmed')).toBeInTheDocument()
   })
 
+  it('shows a free booking as "Free" rather than ₹0.00', async () => {
+    mine.mockResolvedValue({ bookings: [makeBooking({ tickets: 1, totalPrice: 0 }, { name: 'Craft Conf' })] })
+
+    renderPage()
+
+    expect(within(await row('Craft Conf')).getByText('Free')).toBeInTheDocument()
+  })
+
   it('offers Cancel only for confirmed bookings of events that have not started', async () => {
     mine.mockResolvedValue({
       bookings: [
