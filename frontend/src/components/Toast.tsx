@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck, X } from 'lucide-react'
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 
 type Tone = 'success' | 'error'
@@ -52,10 +53,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               toast.tone === 'error' ? 'bg-red-600' : 'bg-slate-900'
             }`}
           >
-            <span aria-hidden>{toast.tone === 'error' ? '⚠️' : '✅'}</span>
+            {toast.tone === 'error' ? (
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            ) : (
+              <CircleCheck className="mt-0.5 size-4 shrink-0 text-emerald-400" aria-hidden />
+            )}
             <p className="flex-1">{toast.message}</p>
             <button onClick={() => dismiss(toast.id)} aria-label="Dismiss" className="text-white/70 hover:text-white">
-              ✕
+              <X className="size-4" aria-hidden />
             </button>
           </div>
         ))}

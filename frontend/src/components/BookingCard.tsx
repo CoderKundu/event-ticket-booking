@@ -1,3 +1,4 @@
+import { CalendarDays, MapPin } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { Booking } from '../api/types'
 import { formatDateTime, formatPrice } from '../lib/format'
@@ -49,8 +50,15 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
             {cancelled ? 'Cancelled' : 'Confirmed'}
           </span>
         </div>
-        <p className="mt-1 text-sm text-slate-500">
-          📅 {formatDateTime(booking.event.startsAt)} · 📍 {booking.event.venue}
+        <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays className="size-4 text-slate-400" aria-hidden />
+            {formatDateTime(booking.event.startsAt)}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="size-4 text-slate-400" aria-hidden />
+            {booking.event.venue}
+          </span>
         </p>
         <p className="mt-1 text-xs text-slate-400">
           Booked {formatDateTime(booking.bookedAt)}
