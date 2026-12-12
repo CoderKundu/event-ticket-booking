@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const requiredText = (label: string) => z.string().trim().min(1, `${label} is required`);
 
+const wholeSeats = z.number('Seats must be a number').int('Seats must be a whole number');
+
 /** True for amounts like 10, 10.5 and 10.55, false for 10.555. */
 const hasAtMostTwoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
 
@@ -19,10 +21,7 @@ export const createEventSchema = z.object({
     .number('Price must be a number')
     .nonnegative('Price cannot be negative')
     .refine(hasAtMostTwoDecimals, 'Price can have at most 2 decimal places'),
-  seatsAvailable: z
-    .number('Seats must be a number')
-    .int('Seats must be a whole number')
-    .nonnegative('Seats cannot be negative'),
+  seatsAvailable: wholeSeats.nonnegative('Seats cannot be negative'),
 });
 
 /** Any subset of the event fields except seats, which only add-seats and bookings may change. */
@@ -32,10 +31,7 @@ export const updateEventSchema = createEventSchema
   .refine((input) => Object.keys(input).length > 0, 'Provide at least one field to update');
 
 export const addSeatsSchema = z.object({
-  seats: z
-    .number('Seats must be a number')
-    .int('Seats must be a whole number')
-    .positive('Seats must be greater than zero'),
+  seats: wholeSeats.positive('Seats must be greater than zero'),
 });
 
 const optionalText = z.string().trim().min(1).optional();
