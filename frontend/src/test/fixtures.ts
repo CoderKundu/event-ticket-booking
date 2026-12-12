@@ -1,4 +1,4 @@
-import type { Event } from '../api/types'
+import type { Booking, Event } from '../api/types'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -19,3 +19,20 @@ export function makeEvent(overrides: Partial<Event> = {}): Event {
     ...overrides,
   }
 }
+
+export function makeBooking(overrides: Partial<Booking> = {}, eventOverrides: Partial<Event> = {}): Booking {
+  counter += 1
+  const event = makeEvent(eventOverrides)
+  return {
+    id: `booking-${counter}`,
+    tickets: 2,
+    totalPrice: 999,
+    status: 'CONFIRMED',
+    bookedAt: new Date().toISOString(),
+    cancelledAt: null,
+    event: { id: event.id, code: event.code, name: event.name, venue: event.venue, startsAt: event.startsAt },
+    ...overrides,
+  }
+}
+
+export const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString()
