@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../src/lib/prisma';
+import { signToken } from '../../src/lib/tokens';
 
 export const DEFAULT_PASSWORD = 'secret123';
 
@@ -17,4 +18,9 @@ export async function createUser(overrides: { email?: string; role?: 'USER' | 'A
       passwordHash: await bcrypt.hash(overrides.password ?? DEFAULT_PASSWORD, 4),
     },
   });
+}
+
+/** Builds an Authorization header value for the given user. */
+export function bearer(user: { id: string; role: 'USER' | 'ADMIN' }): string {
+  return `Bearer ${signToken(user)}`;
 }
