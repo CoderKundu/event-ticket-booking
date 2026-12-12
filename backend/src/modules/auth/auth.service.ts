@@ -3,14 +3,12 @@ import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
 import { isUniqueViolation } from '../../lib/prismaErrors';
 import { signToken } from '../../lib/tokens';
+import type { LoginInput, RegisterInput } from './auth.schemas';
 
 const SALT_ROUNDS = 10;
 
-export interface RegisterInput {
-  name: string;
-  email: string;
-  password: string;
-}
+/** The only user fields that may leave the API. */
+const publicUserFields = { id: true, name: true, email: true, role: true } as const;
 
 export async function registerUser(input: RegisterInput) {
   const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);
@@ -18,7 +16,7 @@ export async function registerUser(input: RegisterInput) {
   try {
     return await prisma.user.create({
       data: { name: input.name, email: input.email, passwordHash },
-      select: { id: true, name: true, email: true, role: true },
+      select: publicUserFields,
     });
   } catch (err) {
     // Relying on the unique index (not a lookup first) also covers two sign-ups racing each other.
@@ -29,13 +27,11 @@ export async function registerUser(input: RegisterInput) {
   }
 }
 
-export interface LoginInput {
-  email: string;
-  password: string;
-}
-
 export async function loginUser(input: LoginInput) {
-  const user = await prisma.user.findUnique({ where: { email: input.email } });
+  const user = await prisma.user.findUnique({
+    where: { email: input.email },
+    select: { ...publicUserFields, passwordHash: true },
+  });
   const passwordMatches = user !== null && (await bcrypt.compare(input.password, user.passwordHash));
 
   // One message for both cases, so the response never reveals which emails are registered.
@@ -43,8 +39,6 @@ export async function loginUser(input: LoginInput) {
     throw new AppError(401, 'Invalid email or password');
   }
 
-  return {
-    token: signToken(user),
-    user: { id: user.id, name: user.name, email: user.email, role: user.role },
-  };
+  const { passwordHash: _hash, ...publicUser } = user;
+  return { token: signToken(publicUser), user: publicUser };
 }
