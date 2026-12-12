@@ -9,3 +9,6 @@ coverage/
 
 # Prisma generated client
 backend/src/generated/
+
+# Local Claude Code launch config
+.claude/
