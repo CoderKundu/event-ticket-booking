@@ -1,6 +1,7 @@
 import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
 import { isRecordNotFound, isUniqueViolation } from '../../lib/prismaErrors';
+import { APP_UTC_OFFSET } from '../../lib/timezone';
 import { toEventDto } from './events.mapper';
 import type { AddSeatsInput, CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
 
@@ -41,11 +42,11 @@ export async function searchUpcomingEvents(query: SearchEventsQuery) {
       name: contains(query.name),
       venue: contains(query.venue),
       category: query.category === undefined ? undefined : { equals: query.category, mode: 'insensitive' },
-      // Dates are whole UTC days, inclusive at both ends; past events are never returned.
+      // Dates are whole India days, inclusive at both ends; past events are never returned.
       startsAt: {
         gt: new Date(),
-        gte: query.from === undefined ? undefined : new Date(`${query.from}T00:00:00.000Z`),
-        lte: query.to === undefined ? undefined : new Date(`${query.to}T23:59:59.999Z`),
+        gte: query.from === undefined ? undefined : new Date(`${query.from}T00:00:00.000${APP_UTC_OFFSET}`),
+        lte: query.to === undefined ? undefined : new Date(`${query.to}T23:59:59.999${APP_UTC_OFFSET}`),
       },
       price: { gte: query.minPrice, lte: query.maxPrice },
     },
