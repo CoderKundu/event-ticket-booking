@@ -4,11 +4,9 @@ import { prisma } from '../../lib/prisma';
 import { isUniqueViolation } from '../../lib/prismaErrors';
 import { signToken } from '../../lib/tokens';
 import type { LoginInput, RegisterInput } from './auth.schemas';
+import { publicUserFields } from './publicUser';
 
 const SALT_ROUNDS = 10;
-
-/** The only user fields that may leave the API. */
-const publicUserFields = { id: true, name: true, email: true, role: true } as const;
 
 export async function registerUser(input: RegisterInput) {
   const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);

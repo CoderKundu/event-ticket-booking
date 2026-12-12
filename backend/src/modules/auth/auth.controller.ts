@@ -10,3 +10,7 @@ export async function login(req: Request, res: Response) {
   const result = await loginUser(req.body);
   res.json(result);
 }
+
+export function me(req: Request, res: Response) {
+  res.json({ user: req.user });
+}

@@ -12,3 +12,13 @@ function secret(): string {
 export function signToken(user: { id: string; role: Role }): string {
   return jwt.sign({ role: user.role }, secret(), { subject: user.id, expiresIn: TOKEN_TTL });
 }
+
+/** Returns the user id from a valid token, or null if the token is forged, malformed or expired. */
+export function verifyToken(token: string): string | null {
+  try {
+    const payload = jwt.verify(token, secret());
+    return typeof payload === 'object' && typeof payload.sub === 'string' ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
