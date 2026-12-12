@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { eventsApi } from '../api/endpoints'
 import type { Event, EventFilters } from '../api/types'
 import { Alert } from '../components/Alert'
+import { BookingForm } from '../components/BookingForm'
 import { EventCard } from '../components/EventCard'
 import { emptyFilters, FilterBar } from '../components/FilterBar'
 import { Spinner } from '../components/Spinner'
@@ -32,6 +33,13 @@ export function EventsPage() {
     void load(emptyFilters)
   }, [load])
 
+  /** Reflects a successful booking on the card without reloading the whole list. */
+  function takeSeats(eventId: string, tickets: number) {
+    setEvents((current) =>
+      current.map((e) => (e.id === eventId ? { ...e, seatsAvailable: e.seatsAvailable - tickets } : e)),
+    )
+  }
+
   function clear() {
     setFilters(emptyFilters)
     void load(emptyFilters)
@@ -57,7 +65,9 @@ export function EventsPage() {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event}>
+              <BookingForm event={event} onBooked={(tickets) => takeSeats(event.id, tickets)} />
+            </EventCard>
           ))}
         </div>
       )}
