@@ -9,7 +9,7 @@ services:
     rootDir: backend
     # Migrations and the (create-only) demo seed run on every deploy, before the new
     # version starts. The free plan has no pre-deploy step, so they run in the build.
-    buildCommand: npm ci && npx prisma migrate deploy && npm run db:seed && npm run build
+    buildCommand: npm ci && node scripts/check-database-url.mjs && npx prisma migrate deploy && npm run db:seed && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
