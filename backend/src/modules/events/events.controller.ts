@@ -1,4 +1,6 @@
 import type { Request, Response } from 'express';
+import { parseOrThrow } from '../../lib/validation';
+import { searchEventsSchema } from './events.schemas';
 import * as eventsService from './events.service';
 
 type WithId = Request<{ id: string }>;
@@ -10,6 +12,12 @@ export async function create(req: Request, res: Response) {
 
 export async function list(_req: Request, res: Response) {
   const events = await eventsService.listUpcomingEvents();
+  res.json({ events });
+}
+
+export async function search(req: Request, res: Response) {
+  const query = parseOrThrow(searchEventsSchema, req.query);
+  const events = await eventsService.searchUpcomingEvents(query);
   res.json({ events });
 }
 

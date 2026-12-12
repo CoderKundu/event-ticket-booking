@@ -31,5 +31,30 @@ export const updateEventSchema = createEventSchema
   .partial()
   .refine((input) => Object.keys(input).length > 0, 'Provide at least one field to update');
 
+const optionalText = z.string().trim().min(1).optional();
+const optionalAmount = z.coerce.number('Must be a number').nonnegative('Cannot be negative').optional();
+const optionalDay = z.iso.date('Must be a date in YYYY-MM-DD format').optional();
+
+/** Query-string filters for search; every one is optional and they combine with AND. */
+export const searchEventsSchema = z
+  .object({
+    name: optionalText,
+    venue: optionalText,
+    category: optionalText,
+    from: optionalDay,
+    to: optionalDay,
+    minPrice: optionalAmount,
+    maxPrice: optionalAmount,
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: 'minPrice cannot be greater than maxPrice',
+    path: ['minPrice'],
+  })
+  .refine((q) => q.from === undefined || q.to === undefined || q.from <= q.to, {
+    message: 'from cannot be after to',
+    path: ['from'],
+  });
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+export type SearchEventsQuery = z.infer<typeof searchEventsSchema>;

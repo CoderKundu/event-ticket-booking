@@ -11,6 +11,7 @@ export const eventsRouter = Router();
 eventsRouter.use(authenticate);
 
 eventsRouter.get('/', controller.list);
+eventsRouter.get('/search', controller.search);
 eventsRouter.post('/', requireAdmin, validateBody(createEventSchema), controller.create);
 eventsRouter.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);
 eventsRouter.delete('/:id', requireAdmin, controller.remove);

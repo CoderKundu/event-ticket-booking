@@ -2,7 +2,7 @@ import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
 import { isRecordNotFound, isUniqueViolation } from '../../lib/prismaErrors';
 import { toEventDto } from './events.mapper';
-import type { CreateEventInput, UpdateEventInput } from './events.schemas';
+import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
 
 /** Turns Prisma's constraint errors into the API's 404 / 409 responses. */
 function translateWriteError(err: unknown, code: string | undefined): never {
@@ -27,6 +27,28 @@ export async function createEvent(input: CreateEventInput) {
 export async function listUpcomingEvents() {
   const events = await prisma.event.findMany({
     where: { startsAt: { gt: new Date() } },
+    orderBy: { startsAt: 'asc' },
+  });
+  return events.map(toEventDto);
+}
+
+export async function searchUpcomingEvents(query: SearchEventsQuery) {
+  const contains = (value: string | undefined) =>
+    value === undefined ? undefined : { contains: value, mode: 'insensitive' as const };
+
+  const events = await prisma.event.findMany({
+    where: {
+      name: contains(query.name),
+      venue: contains(query.venue),
+      category: query.category === undefined ? undefined : { equals: query.category, mode: 'insensitive' },
+      // Dates are whole UTC days, inclusive at both ends; past events are never returned.
+      startsAt: {
+        gt: new Date(),
+        gte: query.from === undefined ? undefined : new Date(`${query.from}T00:00:00.000Z`),
+        lte: query.to === undefined ? undefined : new Date(`${query.to}T23:59:59.999Z`),
+      },
+      price: { gte: query.minPrice, lte: query.maxPrice },
+    },
     orderBy: { startsAt: 'asc' },
   });
   return events.map(toEventDto);
